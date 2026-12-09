@@ -1,0 +1,9 @@
+streamlit>=1.38.0
+torch>=2.2.0
+diffusers>=0.30.0
+accelerate>=0.33.0
+numpy>=1.26.0
+pillow>=10.0.0
+huggingface-hub>=0.24.0
+safetensors>=0.4.3
+
