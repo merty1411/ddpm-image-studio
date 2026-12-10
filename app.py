@@ -137,9 +137,15 @@ def run_sampling(pipe, steps=50, seed=42, keep_steps=False):
     for index, timestep in enumerate(scheduler.timesteps):
         with torch.inference_mode():
             model_output = pipe.unet(sample, timestep).sample
-            sample = scheduler.step(model_output, timestep, sample, generator=generator).prev_sample
+            step_output = scheduler.step(model_output, timestep, sample, generator=generator)
+            sample = step_output.prev_sample
+            pred_x0 = step_output.pred_original_sample
         if index in capture_indices:
-            snapshots.append((index + 1, tensor_to_pil(sample)))
+            snapshots.append({
+                "step": index + 1,
+                "sample": tensor_to_pil(sample),
+                "pred_x0": tensor_to_pil(pred_x0),
+            })
         progress.progress((index + 1) / total, text=f"Geri süreç adımı: {index + 1}/{total}")
     progress.empty()
     return tensor_to_pil(sample), snapshots
@@ -319,14 +325,30 @@ elif page == "Geri Süreç":
                 final_image, snapshots = run_sampling(pipe, steps=steps, seed=seed, keep_steps=True)
             st.success(f"Geri süreç tamamlandı. Süre: {time.time() - start:.1f} saniye")
             st.subheader("Ara adımlar")
-            cols = st.columns(4)
-            for index, (step_num, image) in enumerate(snapshots):
-                with cols[index % 4]:
-                    st.image(
-                        image.resize((160, 160), Image.Resampling.NEAREST),
-                        caption=f"Adım {step_num}/{steps}",
-                        use_container_width=True,
-                    )
+            tab_pred, tab_noisy = st.tabs([
+                "Tahmin edilen gerçek görüntü (x̂₀)",
+                "Gürültülü ara örnek (xₜ)",
+            ])
+            with tab_pred:
+                st.caption("Modelin her adımda gürültünün altından tahmin ettiği temiz/gerçek görüntü (pred_original_sample).")
+                cols_pred = st.columns(4)
+                for index, snap in enumerate(snapshots):
+                    with cols_pred[index % 4]:
+                        st.image(
+                            snap["pred_x0"].resize((160, 160), Image.Resampling.NEAREST),
+                            caption=f"Adım {snap['step']}/{steps}",
+                            use_container_width=True,
+                        )
+            with tab_noisy:
+                st.caption("Difüzyonun o adımdaki gerçek gürültülü ara durumu (prev_sample).")
+                cols_noisy = st.columns(4)
+                for index, snap in enumerate(snapshots):
+                    with cols_noisy[index % 4]:
+                        st.image(
+                            snap["sample"].resize((160, 160), Image.Resampling.NEAREST),
+                            caption=f"Adım {snap['step']}/{steps}",
+                            use_container_width=True,
+                        )
             st.subheader("Sonuç")
             st.image(
                 final_image.resize((256, 256), Image.Resampling.NEAREST),
