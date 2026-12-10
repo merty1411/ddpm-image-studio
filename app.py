@@ -22,8 +22,10 @@ st.markdown("""
 .stApp { background: radial-gradient(ellipse at 80% 0%, #182747 0%, #0b1120 42%, #080d18 100%); }
 section[data-testid="stSidebar"] { background: #0d1628; border-right: 1px solid #263650; }
 header[data-testid="stHeader"] { background: transparent !important; pointer-events: none; }
-header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] { pointer-events: auto; }
-[data-testid="stToolbar"], [data-testid="stDecoration"] { display: none !important; }
+[data-testid="stToolbar"] { background: transparent !important; }
+[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] * { pointer-events: auto !important; color: #e2e8f0 !important; }
+[data-testid="stExpandSidebarButton"] { background: rgba(13, 22, 40, 0.9) !important; border: 1px solid #2b3c58 !important; border-radius: 8px !important; }
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stToolbarActions"], [data-testid="stDecoration"] { display: none !important; }
 .block-container { padding-top: 2.75rem; max-width: 1250px; }
 .hero { padding: 2rem 0 1rem 0; }
 .eyebrow { color:#67dff5; letter-spacing:2px; font-size:.75rem; font-weight:800; }
